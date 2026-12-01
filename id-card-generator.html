@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ID Card Generator</title>
+<style>
+:root{--bg:#eef7f8;--fg:#222831;--k:#fff;--ac:#00858c;--line:#c8e3e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b2027;--fg:#eef2f5;--k:#222831;--line:#393e46;--ac:#00adb5}}
+:root[data-theme=dark]{--bg:#1b2027;--fg:#eef2f5;--k:#222831;--line:#393e46;--ac:#00adb5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:58rem;margin:0 auto;padding:1.5rem 1rem;display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start}
+h1{grid-column:1/-1;margin:0;font-size:1.8rem}form{display:grid;gap:.8rem}label{display:grid;gap:.25rem;font-size:.9rem}
+input{font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--k);color:var(--fg)}
+.r{display:flex;gap:.5rem;flex-wrap:wrap}button{font:inherit;font-weight:600;padding:.75rem 1rem;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);cursor:pointer}
+button.p{background:var(--ac);color:#fff}input:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+canvas{width:100%;height:auto;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.25)}#st{min-height:1.5rem;margin-top:.6rem;font-weight:600;color:var(--ac)}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden}#cv{visibility:visible;position:absolute;left:0;top:0;width:100%;box-shadow:none}}
+</style></head><body><main><h1>ID Card Generator</h1>
+<form id="f"><label>Full name<input id="n" value="Prince Kanaujiya"></label><label>Roll number<input id="r" value="2504851530054"></label>
+<label>Course<input id="c" value="B.Tech CSE (AI &amp; ML)"></label><label>College<input id="k" value="SR Group of Institutions, Lucknow"></label>
+<label>Mobile<input id="m" value="9235678315"></label><label>Photo<input id="p" type="file" accept="image/*"></label>
+<div class="r"><button type="button" class="p" id="g">Generate ID card</button><button type="button" id="d">Download PNG</button><button type="button" id="pr">Print</button></div></form>
+<section><canvas id="cv" width="640" height="400" aria-label="Generated ID card"></canvas><div id="st" aria-live="polite"></div></section></main>
+<script>
+const $=i=>document.getElementById(i),C=$('cv'),x=C.getContext('2d');let img=null;
+function rr(a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function draw(){const v=i=>$(i).value.trim();x.clearRect(0,0,640,400);
+ x.fillStyle='#fff';rr(0,0,640,400,24);x.fill();x.save();rr(0,0,640,400,24);x.clip();
+ x.fillStyle='#222831';x.fillRect(0,0,640,92);x.fillStyle='#00ADB5';x.fillRect(0,92,640,8);x.fillRect(0,384,640,16);
+ x.fillStyle='#fff';x.textAlign='center';x.font='700 24px system-ui,sans-serif';x.fillText(v('k')||'College name',320,45,590);
+ x.fillStyle='#00FFF5';x.font='600 13px system-ui,sans-serif';x.fillText('STUDENT ID CARD',320,72);
+ x.save();x.beginPath();x.arc(125,235,72,0,7);x.clip();x.fillStyle='#dbe4f3';x.fillRect(53,163,144,144);
+ if(img){const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,53,163,144,144)}
+ else{x.fillStyle='#6b7fa6';x.font='700 64px system-ui,sans-serif';x.fillText((v('n')[0]||'?').toUpperCase(),125,258)}x.restore();
+ x.beginPath();x.arc(125,235,72,0,7);x.lineWidth=5;x.strokeStyle='#00ADB5';x.stroke();
+ x.textAlign='left';x.fillStyle='#222831';x.font='700 32px system-ui,sans-serif';x.fillText(v('n')||'Your name',230,185,385);
+ x.fillStyle='#393E46';x.font='500 20px system-ui,sans-serif';x.fillText('Roll no: '+v('r'),230,230,385);x.fillText(v('c'),230,268,385);x.fillText('Mobile: '+v('m'),230,306,385);
+ x.restore()}
+$('f').addEventListener('input',draw);
+$('p').onchange=e=>{const f=e.target.files[0];if(!f)return;const R=new FileReader();R.onload=()=>{const i=new Image();i.onload=()=>{img=i;draw()};i.src=R.result};R.readAsDataURL(f)};
+$('g').onclick=()=>{draw();$('st').textContent='Your ID card is ready. Download it or print it.'};
+$('d').onclick=()=>{draw();const a=document.createElement('a');a.href=C.toDataURL('image/png');a.download='id-card.png';document.body.appendChild(a);a.click();a.remove();$('st').textContent='Download started.'};
+$('pr').onclick=()=>{draw();print()};draw();
+</script></body></html>
